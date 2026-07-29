@@ -1,0 +1,6 @@
+module.exports = {
+  REFRESH_TOKEN_COOKIE_NAME: 'refreshToken',
+  REFRESH_TOKEN_COOKIE_PATH: '/api/v1/auth',
+  PASSWORD_RESET_TOKEN_TTL_MINUTES: 10,
+  INVITE_TOKEN_TTL_HOURS: 48,
+};
