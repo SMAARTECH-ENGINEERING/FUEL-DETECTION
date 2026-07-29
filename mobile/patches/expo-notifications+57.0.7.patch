@@ -1,0 +1,24 @@
+diff --git a/node_modules/expo-notifications/build/warnOfExpoGoPushUsage.js b/node_modules/expo-notifications/build/warnOfExpoGoPushUsage.js
+index 8260405..7c665af 100644
+--- a/node_modules/expo-notifications/build/warnOfExpoGoPushUsage.js
++++ b/node_modules/expo-notifications/build/warnOfExpoGoPushUsage.js
+@@ -4,10 +4,15 @@ let didWarn = false;
+ export const warnOfExpoGoPushUsage = () => {
+     if (isRunningInExpoGo() && !didWarn) {
+         const message = `expo-notifications: Android Push notifications (remote notifications) functionality provided by expo-notifications was removed from Expo Go with the release of SDK 53. Use a development build instead of Expo Go. Learn more at https://docs.expo.dev/develop/development-builds/introduction/.`;
+-        if (Platform.OS === 'android') {
+-            throw new Error(message);
+-        }
+-        else if (__DEV__) {
++        // Patched (see patches/expo-notifications+57.0.7.patch): upstream
++        // throws a hard, uncaught Error here on Android instead of warning
++        // like it already does on iOS — that fires purely from importing the
++        // package (DevicePushTokenAutoRegistration.fx.js's module-load-time
++        // addPushTokenListener call), before any app code runs, even for
++        // apps that only ever use local notifications and never touch push
++        // tokens. Downgraded to the same console.warn both platforms use,
++        // since this app has no push-token/remote-push code path to protect.
++        if (__DEV__) {
+             didWarn = true;
+             console.warn(message);
+         }
