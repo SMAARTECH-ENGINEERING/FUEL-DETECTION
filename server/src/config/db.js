@@ -1,6 +1,14 @@
+const dns = require('dns');
 const mongoose = require('mongoose');
 const env = require('./env');
 const logger = require('./logger');
+
+// Some local network setups (e.g. a VPN client redirecting system DNS to a
+// 127.0.0.1 proxy that isn't always running) break Node's own DNS resolver
+// for the `mongodb+srv://` SRV lookup with ECONNREFUSED, even though the OS's
+// own resolver (nslookup, browsers) works fine. Pointing Node's resolver at
+// known-good public DNS servers sidesteps that regardless of local network config.
+dns.setServers(['8.8.8.8', '1.1.1.1']);
 
 mongoose.set('strictQuery', true);
 

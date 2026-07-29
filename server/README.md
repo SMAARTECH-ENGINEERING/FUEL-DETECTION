@@ -803,6 +803,7 @@ No changes — this module has no new endpoints.
 - **`docker-compose.yml`** at the repo root (api + mongo — this repo has no separate frontend to orchestrate alongside). `JWT_ACCESS_SECRET`/`JWT_REFRESH_SECRET` use Compose's `${VAR:?message}` syntax, which refuses to start the stack at all if they're not supplied via a `.env` file next to the compose file — the same fail-fast philosophy as the `env.js` fix, enforced a second time at the orchestration layer.
 - **`.github/workflows/ci.yml`** — lint + the full test suite (with coverage) against a real `mongo:7` service container, on every push/PR to `main`, plus a second job that builds the Docker image as a validation step (not pushed anywhere — no registry is configured, and none was asked for).
 - **Honest disclosure, not a claimed-but-unverified result**: Docker isn't installed in this environment, so the Dockerfile could not be verified with a real `docker build` here. What *was* verified directly: the `env.js` and `logger.js` changes (see above), and a full test-suite rerun to confirm neither change regressed anything already passing.
+- **Update (2026-07-29)**: `Dockerfile`, `.dockerignore`, and `docker-compose.yml` were removed at the user's request, along with the CI `docker-build` job — this project no longer ships Docker support. The deployment runbook below now reflects a plain `node`/`npm run start` deploy instead.
 - **A documented, real limitation rather than a silently-ignored one**: the three node-cron jobs (Module 13's stale-trip cleanup, Module 17's maintenance due-check, Module 23's trial-expiration check) all run in-process, once per running instance, with no leader-election. Scaling this app horizontally (multiple replicas behind a load balancer) would run all three jobs redundantly on every instance. That's harmless given each one's own idempotent guard (`dueAlertedAt`, the trial's `status` check, etc. — none of them would double-act on the same record), but it is real, wasted, duplicate work at scale, and a single-active-scheduler pattern (e.g. a distributed lock) would be the real fix if this ever needs to run as more than one instance. Out of scope to build without that need being real, but wrong to leave undocumented.
 
 ### Deployment runbook
@@ -815,23 +816,18 @@ No changes — this module has no new endpoints.
 | `CLIENT_URL` | Your real frontend origin(s), comma-separated — CORS fails *closed* if this is wrong, not open |
 | `SMTP_*` | Required for password-reset/invite/alert emails to actually send (Module 2/15) — the app runs without them, but silently skips sending |
 
-**Local/staging via Docker Compose**:
+**Run directly with Node**:
 ```bash
-# from the repo root, with a .env file defining at least JWT_ACCESS_SECRET/JWT_REFRESH_SECRET
-docker compose up --build
-```
-
-**Build and run the image directly**:
-```bash
-docker build -t fuel-theft-detection-server ./server
-docker run -p 5000:5000 --env-file server/.env fuel-theft-detection-server
+# from server/, with a real .env in place (see the env var table above)
+npm ci
+npm run start
 ```
 
 **Operational notes**:
 - MongoDB needs no manual migration step — every index is defined via `schema.index()` calls and built in the background by Mongoose on first connection; a fresh deploy just works, and an existing large collection builds its new indexes without blocking reads/writes.
-- Prefer a managed MongoDB (e.g. Atlas) with its own backup policy in real production, over the bare `mongo:7` container in the compose file above (which has no backup strategy of its own — that container is meant for local/staging convenience, not as a production database).
-- `/health` is what both Docker's `HEALTHCHECK` and any orchestrator's liveness/readiness probe should point at.
-- SIGINT/SIGTERM already trigger a graceful HTTP-server close (Module 1) — no additional shutdown handling was needed for container orchestration, which sends SIGTERM before killing a container.
+- Use a managed MongoDB (e.g. Atlas) with its own backup policy in production — this repo doesn't run or manage a database server itself.
+- `/health` is what any process manager's or orchestrator's liveness/readiness probe should point at.
+- SIGINT/SIGTERM already trigger a graceful HTTP-server close (Module 1) — the process shuts down cleanly under a process manager (pm2, systemd, etc.) that sends one of these signals.
 
 ### Tests
 No new test file — this module's own verification was the env.js/logger.js manual checks described above, plus a full-suite rerun to confirm zero regressions. `npm test` — 277/277 passing project-wide, unchanged from Module 25.

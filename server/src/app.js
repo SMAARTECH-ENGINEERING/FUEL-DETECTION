@@ -33,6 +33,19 @@ app.use(requestLogger);
 app.use(auditLogger);
 app.use(env.apiPrefix, apiLimiter);
 
+// A bare GET/HEAD / otherwise 404s (the whole API lives under env.apiPrefix)
+// which reads as "the deployment is broken" to anyone opening the root URL
+// in a browser or a platform's default health check — this is just a
+// friendly pointer, not a real endpoint of its own.
+app.get("/", (req, res) => {
+  res.json({
+    success: true,
+    message: `${env.appName} is running`,
+    docs: "/api-docs",
+    health: `${env.apiPrefix}/health`,
+  });
+});
+
 app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 // Raw spec for tools that consume OpenAPI directly (Postman's "Import from
 // URL", client codegen) instead of scraping the Swagger UI HTML.
