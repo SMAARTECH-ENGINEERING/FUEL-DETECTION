@@ -1,5 +1,5 @@
 import { Box, Paper, Stack, Typography } from '@mui/material';
-import LocalGasStationRoundedIcon from '@mui/icons-material/LocalGasStationRounded';
+import logo from '@/assets/logo.jpeg';
 import { APP_NAME } from '@/constants/config';
 
 /**
@@ -20,7 +20,7 @@ const AuthLayout = ({ title, subtitle, children }) => (
       }}
     >
       <Stack direction="row" spacing={1.5} alignItems="center">
-        <LocalGasStationRoundedIcon fontSize="large" />
+        <Box component="img" src={logo} alt={APP_NAME} sx={{ height: 40, width: 40, objectFit: 'contain', borderRadius: 1, bgcolor: 'common.white' }} />
         <Typography variant="h6" fontWeight={700}>
           {APP_NAME}
         </Typography>

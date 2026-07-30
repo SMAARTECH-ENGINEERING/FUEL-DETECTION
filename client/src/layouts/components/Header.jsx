@@ -23,7 +23,7 @@ import LightModeRoundedIcon from '@mui/icons-material/LightModeRounded';
 import LogoutRoundedIcon from '@mui/icons-material/LogoutRounded';
 import PersonRoundedIcon from '@mui/icons-material/PersonRounded';
 import SettingsRoundedIcon from '@mui/icons-material/SettingsRounded';
-import LocalGasStationRoundedIcon from '@mui/icons-material/LocalGasStationRounded';
+import logo from '@/assets/logo.jpeg';
 import { toggleThemeMode, selectEffectiveThemeMode } from '@/redux/slices/themeSlice';
 import { toggleSidebarOpen, toggleSidebarCollapsed } from '@/redux/slices/layoutSlice';
 import useAuth from '@/hooks/useAuth';
@@ -82,9 +82,9 @@ const Header = () => {
 
         {isMobile && (
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mr: 1 }}>
-            <LocalGasStationRoundedIcon color="primary" />
+            <Box component="img" src={logo} alt="SMAATRACK" sx={{ height: 28, width: 28, objectFit: 'contain' }} />
             <Typography variant="subtitle1" fontWeight={700}>
-              FleetGuard
+              SMAATRACK
             </Typography>
           </Box>
         )}

@@ -11,7 +11,7 @@ import {
   Tooltip,
   Divider,
 } from '@mui/material';
-import LocalGasStationRoundedIcon from '@mui/icons-material/LocalGasStationRounded';
+import logo from '@/assets/logo.jpeg';
 import { closeSidebar } from '@/redux/slices/layoutSlice';
 import useAuth from '@/hooks/useAuth';
 import useResponsive from '@/hooks/useResponsive';
@@ -41,10 +41,10 @@ const SidebarContent = ({ collapsed, onNavigate }) => {
           flexShrink: 0,
         }}
       >
-        <LocalGasStationRoundedIcon color="primary" fontSize="large" />
+        <Box component="img" src={logo} alt="SMAATRACK" sx={{ height: 36, width: 36, objectFit: 'contain' }} />
         {!collapsed && (
           <Typography variant="subtitle1" fontWeight={700} noWrap>
-            FleetGuard
+            SMAATRACK
           </Typography>
         )}
       </Box>
